@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title><!doctype html>
+        <html lang="de">
+        <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Webcam Demo</title>
+    <style>
+        body { font-family: system-ui, sans-serif; margin: 24px; }
+        video { width: min(720px, 100%); border-radius: 12px; background: #111; }
+        .row { display: flex; gap: 12px; margin: 12px 0; flex-wrap: wrap; }
+        button { padding: 10px 14px; border-radius: 10px; border: 1px solid #ccc; background: #fff; cursor: pointer; }
+        button:disabled { opacity: 0.6; cursor: not-allowed; }
+        #status { margin-top: 8px; color: #444; }
+    </style>
+</head>
+<body>
+<h1>Webcam anzeigen</h1>
+
+<div class="row">
+    <button id="start">Start</button>
+    <button id="stop" disabled>Stop</button>
+</div>
+
+<video id="video" autoplay playsinline></video>
+<div id="status">Bereit.</div>
+
+<script>
+    const video = document.getElementById('video');
+    const startBtn = document.getElementById('start');
+    const stopBtn  = document.getElementById('stop');
+    const statusEl = document.getElementById('status');
+
+    let stream = null;
+
+    async function start() {
+        try {
+            statusEl.textContent = "Frage Kamera-Berechtigung an …";
+            stream = await navigator.mediaDevices.getUserMedia({
+                video: { facingMode: "user" }, // "environment" für Rückkamera (mobil)
+                audio: false
+            });
+            video.srcObject = stream;
+
+            startBtn.disabled = true;
+            stopBtn.disabled = false;
+            statusEl.textContent = "Webcam läuft.";
+        } catch (err) {
+            statusEl.textContent = "Fehler: " + err.name + " – " + err.message;
+        }
+    }
+
+    function stop() {
+        if (!stream) return;
+        stream.getTracks().forEach(t => t.stop());
+        stream = null;
+        video.srcObject = null;
+
+        startBtn.disabled = false;
+        stopBtn.disabled = true;
+        statusEl.textContent = "Webcam gestoppt.";
+    }
+
+    startBtn.addEventListener('click', start);
+    stopBtn.addEventListener('click', stop);
+</script>
+</body>
+</html></title>
+</head>
+<body>
+
+</body>
+</html>
